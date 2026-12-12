@@ -352,7 +352,7 @@ export const t = {
     newTerminal: 'Novo terminal',
     newLocalHint: 'Botão direito para escolher outro shell',
     emptyTitle: 'Nenhuma sessão aberta',
-    emptyAction: 'Abrir terminal',
+    emptyAction: 'Novo terminal',
     emptyHint: (shortcut: string | null) =>
       shortcut
         ? `Dê dois cliques em um host para conectar ou pressione ${shortcut} para abrir um terminal.`

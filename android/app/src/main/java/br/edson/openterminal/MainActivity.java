@@ -59,6 +59,8 @@ public class MainActivity extends Activity {
     private static Writer coreIn;
     private static String coreUrl;
 
+    private static java.lang.ref.WeakReference<MainActivity> current = new java.lang.ref.WeakReference<>(null);
+
     private WebView web;
     private android.widget.ImageView pasteButton;
     private int pendingId;
@@ -109,6 +111,29 @@ public class MainActivity extends Activity {
         } else {
             startCore();
         }
+        current = new java.lang.ref.WeakReference<>(this);
+        askNotificationsOnce();
+        // Ligado desde a abertura, não só ao sair da tela: o HyperOS decide congelar no instante em
+        // que o app vai para o fundo, antes de um serviço iniciado no onPause ficar pronto.
+        if (core != null && core.isAlive()) SessionService.start(this);
+    }
+
+    /** Android 13+: sem esta permissão a notificação das conexões em segundo plano fica escondida. */
+    private void askNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("openterminal-ui", MODE_PRIVATE);
+        if (prefs.getBoolean("asked-notifications", false)) return;
+        prefs.edit().putBoolean("asked-notifications", true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 3);
+    }
+
+    /** Botão "Encerrar" da notificação: fecha o núcleo, as conexões e o app. */
+    static void quitFromNotification() {
+        MainActivity a = current.get();
+        if (a != null && !a.isFinishing()) a.finishAndRemoveTask();
+        if (core != null) core.destroy();
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     private void startCore() {
@@ -519,6 +544,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (isFinishing() && core != null) {
+            SessionService.stop(this);
             core.destroy();
             core = null;
             coreIn = null;
