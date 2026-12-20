@@ -56,7 +56,7 @@ export const t = {
     close: 'Fechar',
   },
   common: {
-    appName: 'OpenTerminal',
+    appName: 'Terminalz',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
     save: 'Salvar',
@@ -103,7 +103,7 @@ export const t = {
     unreadableCorrupted:
       'O arquivo do cofre está corrompido. Ele não foi alterado. Você pode apagá-lo e criar um novo cofre.',
     unreadableVersion:
-      'O cofre foi criado por uma versão mais nova do OpenTerminal. Atualize o app para abri-lo. O arquivo não foi alterado.',
+      'O cofre foi criado por uma versão mais nova do Terminalz. Atualize o app para abri-lo. O arquivo não foi alterado.',
     eraseTitle: 'Apagar o cofre',
     eraseWarning:
       'Todos os hosts, senhas, chaves e regras de encaminhamento serão apagados permanentemente. Esta ação não pode ser desfeita.',
@@ -237,7 +237,7 @@ export const t = {
     updateAvailable: (v: string) => `Versão ${v} disponível`,
     installUpdate: (v: string) => `Atualizar para ${v}`,
     installingUpdate: 'Baixando e conferindo…',
-    updateStarted: 'Instalador aberto. Confirme a instalação e abra o OpenTerminal de novo.',
+    updateStarted: 'Instalador aberto. Confirme a instalação e abra o Terminalz de novo.',
     updatePage: 'Abrimos a página da versão nova para você baixar.',
     aboutOffline:
       'Funciona sem internet: hosts, senhas e chaves ficam criptografados neste computador.',
@@ -275,7 +275,7 @@ export const t = {
     port: 'Porta',
     protocol: 'Protocolo',
     telnetHint:
-      'Telnet não criptografa nada: usuário, senha e comandos passam em texto aberto na rede. Com senha salva, o OpenTerminal responde ao login uma vez.',
+      'Telnet não criptografa nada: usuário, senha e comandos passam em texto aberto na rede. Com senha salva, o Terminalz responde ao login uma vez.',
     username: 'Usuário',
     usernameAsk: 'Vazio: o usuário é pedido ao conectar (cada pessoa usa o seu).',
     authMethod: 'Autenticação',
@@ -671,7 +671,7 @@ export const t = {
       n === 1 ? '1 encaminhamento ativo' : `${String(n)} encaminhamentos ativos`,
   },
   closing: {
-    title: 'Fechar o OpenTerminal?',
+    title: 'Fechar o Terminalz?',
     intro: 'Ao fechar, tudo isto será encerrado:',
     sessions: (n: number) => (n === 1 ? '1 sessão aberta' : `${String(n)} sessões abertas`),
     transfers: (n: number) =>

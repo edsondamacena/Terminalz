@@ -50,3 +50,6 @@ signing.properties
 
 # Gerados pelo scripts/gen-linux-icons.py
 /build/linux/
+
+# instaladores prontos (fora do git)
+executaveis/

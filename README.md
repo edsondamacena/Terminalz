@@ -1,11 +1,13 @@
-# OpenTerminal
+# Terminalz
+
+*(antes OpenTerminal; o repositório e os arquivos técnicos mantêm o nome antigo para os apps instalados continuarem se atualizando)*
 
 ## 📖 Sobre o Projeto
 
-O OpenTerminal é um programa pensado para centralizar seus acessos remotos (SSH e Telnet) de forma
+O Terminalz é um programa pensado para centralizar seus acessos remotos (SSH e Telnet) de forma
 organizada e sincronizada entre Windows, Linux e Android.
 
-Baseado no OpenHost de Emerson Ricardo, o OpenTerminal nasce da necessidade de ter um gerenciador de
+Baseado no OpenHost de Emerson Ricardo, o Terminalz nasce da necessidade de ter um gerenciador de
 conexões simples, multiplataforma e que mantenha seus hosts sempre sincronizados — sem depender de
 ferramentas pesadas ou pagas.
 
@@ -26,9 +28,11 @@ ferramentas pesadas ou pagas.
 `.deb` para Linux, `.apk` para Android e instalador para Windows. O botão **Atualizar** em
 Configurações → Sobre busca a versão nova aqui e só instala se o arquivo conferir com o `SHA256SUMS`.
 
+Página do projeto: https://automationz.ddns.net/openterminal
+
 ## Créditos
 
-O OpenTerminal é um fork do **[OpenHost](https://github.com/EmersonRicard0/Openhost)**, criado por
+O Terminalz é um fork do **[OpenHost](https://github.com/EmersonRicard0/Openhost)**, criado por
 **Emerson**.
 O mérito da base do projeto é dele. As capturas abaixo ainda são da versão original.
 
@@ -90,7 +94,7 @@ wails build -clean -nsis -trimpath -ldflags "-s -w"
 ```
 
 O executável mantém o nome interno `openterminal.exe`; o produto instalado é apresentado como
-OpenTerminal.
+Terminalz.
 
 ## Publicar uma versão
 

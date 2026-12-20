@@ -147,7 +147,8 @@ func parts(v string) [3]int {
 // Client é o http.Client da atualização: não segue redirecionamento para fora do GitHub.
 func Client() *http.Client {
 	return &http.Client{Timeout: 10 * time.Minute, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if len(via) >= 5 || !allowed(req.URL.String()) {
+		// api.github.com: o GitHub redireciona para lá quando o repositório muda de nome.
+		if len(via) >= 5 || (!allowed(req.URL.String()) && !(req.URL.Scheme == "https" && req.URL.Host == "api.github.com")) {
 			return ErrHost
 		}
 		return nil
