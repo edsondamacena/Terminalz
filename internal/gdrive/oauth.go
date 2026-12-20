@@ -117,13 +117,13 @@ func Login(ctx context.Context, c Client, openURL func(string)) (Grant, error) {
 		default:
 			res.code = v.Get("code")
 		}
-		msg := "Pronto. Pode fechar esta aba e voltar ao OpenTerminal."
+		msg := "Pronto. Pode fechar esta aba e voltar ao Terminalz."
 		if res.err != nil {
 			msg = "Não deu certo: " + res.err.Error()
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprintf(w, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">`+
-			`<title>OpenTerminal</title><body style="font:16px system-ui;padding:32px">%s</body>`, html.EscapeString(msg))
+			`<title>Terminalz</title><body style="font:16px system-ui;padding:32px">%s</body>`, html.EscapeString(msg))
 		select {
 		case done <- res:
 		default:

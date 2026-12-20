@@ -54,9 +54,9 @@ func (s *HostService) ExportBackup(password string) (string, error) {
 		return "", clean(err)
 	}
 	path, err := shell.SaveFile(s.context(), wruntime.SaveDialogOptions{
-		Title:           "Salvar backup do OpenTerminal",
+		Title:           "Salvar backup do Terminalz",
 		DefaultFilename: "openterminal-" + time.Now().Format("2006-01-02") + ".otbackup",
-		Filters:         []wruntime.FileFilter{{DisplayName: "Backup do OpenTerminal", Pattern: "*.otbackup"}},
+		Filters:         []wruntime.FileFilter{{DisplayName: "Backup do Terminalz", Pattern: "*.otbackup"}},
 	})
 	if err != nil || path == "" {
 		return "", clean(err)
@@ -69,7 +69,7 @@ func (s *HostService) ExportBackup(password string) (string, error) {
 
 // ImportBackup escolhe o arquivo, abre com a senha e mescla no cofre sem duplicar.
 func (s *HostService) ImportBackup(password string) (BackupImportResult, error) {
-	data, ok, err := s.pickAndRead("Abrir backup do OpenTerminal", "Backup do OpenTerminal", "*.otbackup")
+	data, ok, err := s.pickAndRead("Abrir backup do Terminalz", "Backup do Terminalz", "*.otbackup")
 	if err != nil || !ok {
 		return BackupImportResult{}, err
 	}

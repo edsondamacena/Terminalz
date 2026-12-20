@@ -1,6 +1,6 @@
 # Terminalz
 
-*(antes OpenTerminal; o repositório e os arquivos técnicos mantêm o nome antigo para os apps instalados continuarem se atualizando)*
+*(antes OpenTerminal. Algumas pastas técnicas, como `%APPDATA%\OpenTerminal`, mantêm o nome antigo para o cofre de quem já usa continuar abrindo.)*
 
 ## 📖 Sobre o Projeto
 
@@ -24,7 +24,7 @@ ferramentas pesadas ou pagas.
 - 🎨 Realce para equipamentos de rede: portas PON, serial e sinal da ONU, alarmes da OLT
 - 📁 SFTP e encaminhamento de portas
 
-**[Baixar a última versão](https://github.com/edsondamacena/OpenTerminal/releases/latest)** —
+**[Baixar a última versão](https://github.com/edsondamacena/Terminalz/releases/latest)** —
 `.deb` para Linux, `.apk` para Android e instalador para Windows. O botão **Atualizar** em
 Configurações → Sobre busca a versão nova aqui e só instala se o arquivo conferir com o `SHA256SUMS`.
 
@@ -109,7 +109,7 @@ git push origin v0.3.0
 ```
 
 O GitHub Actions instala Go, Node.js, Wails e NSIS, gera o instalador, executa a verificação de
-release e anexa `OpenTerminal-amd64-installer.exe` ao release da tag. Tags `v0.*` e tags com sufixo,
+release e anexa `Terminalz-amd64-installer.exe` e o `SHA256SUMS` ao release da tag. Tags `v0.*` e tags com sufixo,
 como `v1.0.0-rc.1`, são publicadas como pré-release.
 
 ## Testes

@@ -34,12 +34,12 @@ VERSION=$(node -p "require('$ROOT/package.json').version")
 mkdir -p "$ROOT/build/bin"
 if [ "$MODE" = release ]; then
   "$GRADLE" -q -p "$ROOT/android" bundleRelease assembleRelease
-  cp "$ROOT/android/app/build/outputs/bundle/release/app-release.aab" "$ROOT/build/bin/OpenTerminal-$VERSION.aab"
+  cp "$ROOT/android/app/build/outputs/bundle/release/app-release.aab" "$ROOT/build/bin/Terminalz-$VERSION.aab"
   mkdir -p "$ROOT/build/bin/Instaladores"
-  cp "$ROOT/android/app/build/outputs/apk/release/app-release.apk" "$ROOT/build/bin/Instaladores/OpenTerminal-$VERSION.apk"
-  ls -la "$ROOT/build/bin/OpenTerminal-$VERSION.aab" "$ROOT/build/bin/Instaladores/OpenTerminal-$VERSION.apk"
+  cp "$ROOT/android/app/build/outputs/apk/release/app-release.apk" "$ROOT/build/bin/Instaladores/Terminalz-$VERSION.apk"
+  ls -la "$ROOT/build/bin/Terminalz-$VERSION.aab" "$ROOT/build/bin/Instaladores/Terminalz-$VERSION.apk"
 else
   "$GRADLE" -q -p "$ROOT/android" assembleDebug
-  cp "$ROOT/android/app/build/outputs/apk/debug/app-debug.apk" "$ROOT/build/bin/OpenTerminal-$VERSION-debug.apk"
-  ls -la "$ROOT/build/bin/OpenTerminal-$VERSION-debug.apk"
+  cp "$ROOT/android/app/build/outputs/apk/debug/app-debug.apk" "$ROOT/build/bin/Terminalz-$VERSION-debug.apk"
+  ls -la "$ROOT/build/bin/Terminalz-$VERSION-debug.apk"
 fi

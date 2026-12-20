@@ -36,7 +36,7 @@ var (
 func main() {
 	if err := run(); err != nil {
 		// Sem arquivo de log (FR-030): o erro vai só para stderr, sem dados do usuário.
-		fmt.Fprintln(os.Stderr, "OpenTerminal não pôde iniciar:", err)
+		fmt.Fprintln(os.Stderr, "Terminalz não pôde iniciar:", err)
 		os.Exit(1)
 	}
 }
@@ -74,7 +74,7 @@ func run() error {
 	// Lido pela goroutine da segunda instância; escrito no OnStartup.
 	var appCtx atomic.Pointer[context.Context]
 	return wails.Run(&options.App{
-		Title:              "OpenTerminal",
+		Title:              "Terminalz",
 		Width:              1280,
 		Height:             800,
 		MinWidth:           800,
@@ -120,7 +120,7 @@ func run() error {
 			WebviewGpuPolicy: linux.WebviewGpuPolicyAlways,
 
 			// WM_CLASS/app_id igual ao StartupWMClass do .desktop: o dock mostra o ícone certo.
-			ProgramName: "OpenTerminal",
+			ProgramName: "Terminalz",
 		},
 	})
 }

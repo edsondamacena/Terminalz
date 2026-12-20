@@ -57,7 +57,7 @@ def welcome(icon: Image.Image) -> Image.Image:
     size = 92 * SCALE
     img.paste(icon.resize((size, size), Image.LANCZOS), ((w - size) // 2, 78 * SCALE), icon.resize((size, size), Image.LANCZOS))
     draw = ImageDraw.Draw(img)
-    centered(draw, 184 * SCALE, 'OpenTerminal', font('segoeuib.ttf', 19), WHITE, w)
+    centered(draw, 184 * SCALE, 'Terminalz', font('segoeuib.ttf', 19), WHITE, w)
     centered(draw, 212 * SCALE, 'Cliente SSH para Windows', font('segoeui.ttf', 9), MUTED, w)
     bar_w = 26 * SCALE
     draw.rounded_rectangle(

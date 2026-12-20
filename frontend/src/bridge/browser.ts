@@ -35,7 +35,7 @@ function showDisconnected(): void {
   if (document.getElementById('ot-disconnected')) return;
   const box = document.createElement('div');
   box.id = 'ot-disconnected';
-  box.textContent = 'O OpenTerminal foi encerrado. Feche esta janela e abra o app de novo.';
+  box.textContent = 'O Terminalz foi encerrado. Feche esta janela e abra o app de novo.';
   box.setAttribute('role', 'alert');
   box.style.cssText =
     'position:fixed;inset:auto 16px 16px 16px;z-index:2147483647;padding:12px 16px;border-radius:8px;' +

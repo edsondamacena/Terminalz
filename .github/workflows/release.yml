@@ -55,10 +55,19 @@ jobs:
       - name: Verificar o binário de release
         run: node scripts/check-release.mjs --no-build
 
+      - name: Gerar o SHA256SUMS
+        shell: pwsh
+        run: |
+          $f = 'build/bin/Instaladores/Terminalz-amd64-installer.exe'
+          $h = (Get-FileHash -Algorithm SHA256 $f).Hash.ToLower()
+          [IO.File]::WriteAllText('build/bin/Instaladores/SHA256SUMS', "$h  Terminalz-amd64-installer.exe`n")
+
       - name: Publicar o release
         uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.2
         with:
-          files: build/bin/OpenTerminal-amd64-installer.exe
+          files: |
+            build/bin/Instaladores/Terminalz-amd64-installer.exe
+            build/bin/Instaladores/SHA256SUMS
           fail_on_unmatched_files: true
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') || startsWith(github.ref_name, 'v0.') }}

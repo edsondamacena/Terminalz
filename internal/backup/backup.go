@@ -22,7 +22,7 @@ const (
 )
 
 var (
-	ErrNotBackup     = errors.New("o arquivo não é um backup do OpenTerminal")
+	ErrNotBackup     = errors.New("o arquivo não é um backup do Terminalz")
 	ErrBadPassword   = errors.New("senha do backup incorreta ou arquivo alterado")
 	ErrWeak          = fmt.Errorf("a senha do backup precisa de pelo menos %d caracteres", minPassword)
 	ErrNeedsPassword = errors.New("este backup foi exportado com senha: digite a senha para importar")

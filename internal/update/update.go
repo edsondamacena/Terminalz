@@ -25,7 +25,7 @@ import (
 var Installer func(path string) error
 
 // Repo é "dono/nome" do repositório no GitHub (troca com -ldflags "-X openterminal/internal/update.Repo=...").
-var Repo = "edsondamacena/OpenTerminal"
+var Repo = "edsondamacena/Terminalz"
 
 const (
 	api        = "https://api.github.com/repos/%s/releases/latest"

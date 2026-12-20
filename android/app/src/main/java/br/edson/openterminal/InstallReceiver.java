@@ -21,7 +21,7 @@ public class InstallReceiver extends BroadcastReceiver {
                 try {
                     context.startActivity(confirm);
                 } catch (RuntimeException e) {
-                    Toast.makeText(context, "Abra o OpenTerminal para confirmar a atualização.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(context, "Abra o Terminalz para confirmar a atualização.", Toast.LENGTH_LONG).show();
                 }
             }
         } else if (status != PackageInstaller.STATUS_SUCCESS && status != PackageInstaller.STATUS_FAILURE_ABORTED) {

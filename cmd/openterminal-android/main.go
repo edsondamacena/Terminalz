@@ -120,7 +120,7 @@ func main() {
 		os.Exit(2)
 	}
 	if err := run(os.Args[1]); err != nil {
-		fmt.Fprintln(os.Stderr, "OpenTerminal não pôde iniciar:", err)
+		fmt.Fprintln(os.Stderr, "Terminalz não pôde iniciar:", err)
 		os.Exit(1)
 	}
 }

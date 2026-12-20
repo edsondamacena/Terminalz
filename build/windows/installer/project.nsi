@@ -32,6 +32,10 @@ Unicode true
 ####
 ## Include the wails tools
 ####
+# Terminalz (ex-OpenTerminal): a mesma chave de desinstalação, para a versão nova substituir a antiga
+# em vez de aparecer duas vezes em Programas instalados.
+!define UNINST_KEY_NAME "OpenTerminalOpenTerminal"
+
 !include "wails_tools.nsh"
 
 # The version information for this two must consist of 4 parts
@@ -89,7 +93,7 @@ BrandingText "${INFO_PRODUCTNAME} ${INFO_PRODUCTVERSION}"
 !else
   !system 'mkdir -p ../../bin/Instaladores'
 !endif
-OutFile "..\..\bin\Instaladores\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
+OutFile "..\..\bin\Instaladores\Terminalz-${ARCH}-installer.exe" # Name of the installer's file.
 !ifdef WAILS_INSTALL_SCOPE
   !if "${WAILS_INSTALL_SCOPE}" == "user"
     InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
@@ -109,6 +113,13 @@ Section
     !insertmacro wails.setShellContext
 
     !insertmacro wails.webview2runtime
+
+    # Tira a instalação com o nome antigo (OpenTerminal): pasta e atalhos. Os dados ficam em %APPDATA%.
+    Delete "$SMPROGRAMS\OpenTerminal.lnk"
+    Delete "$DESKTOP\OpenTerminal.lnk"
+    RMDir /r "$PROGRAMFILES64\OpenTerminal\OpenTerminal"
+    RMDir "$PROGRAMFILES64\OpenTerminal"
+    RMDir /r "$LOCALAPPDATA\Programs\OpenTerminal"
 
     SetOutPath $INSTDIR
 

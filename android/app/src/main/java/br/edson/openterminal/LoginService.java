@@ -43,7 +43,7 @@ public class LoginService extends Service {
         }
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("OpenTerminal")
+                .setContentTitle("Terminalz")
                 .setContentText("Conectando ao Google…")
                 .setOngoing(true)
                 .build();

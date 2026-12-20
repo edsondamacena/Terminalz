@@ -9,7 +9,7 @@ o que é embutido como **conteúdo** (ícones, fontes, esquemas de cores), com o
 | Simple Icons 16.36.0 (só os caminhos usados, em `frontend/src/ui/osIcons.gen.ts`) | https://simpleicons.org | CC0-1.0 | logos de sistema no avatar do host (FR-178); as marcas são dos respectivos donos e servem só para identificar o sistema |
 | JetBrains Mono (Fontsource 5.3.0, `woff2` latim) | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 | fonte embutida do terminal (`frontend/src/assets/fonts/`) |
 | Cascadia Code (Fontsource 5.3.0, `woff2` latim e caixas) | https://github.com/microsoft/cascadia-code | OFL-1.1 | fonte embutida do terminal (`frontend/src/assets/fonts/`) |
-| OpenTerminal Dark | tokens próprios em `frontend/src/theme/tokens.ts` | licença do projeto | preset de cores padrão |
+| Terminalz Dark | tokens próprios em `frontend/src/theme/tokens.ts` | licença do projeto | preset de cores padrão |
 | Dracula | https://github.com/dracula/windows-terminal | MIT | preset de cores embutido |
 | Nord | https://github.com/nordtheme/terminal-app | MIT | preset de cores embutido |
 | Solarized Dark | https://github.com/altercation/solarized | MIT | preset de cores embutido |

@@ -63,7 +63,7 @@ func Import(data []byte, extension, fallbackName string) (ImportResult, error) {
 
 func importWindowsTerminal(data []byte, fallbackName string) (ImportResult, error) {
 	var inputs []wtScheme
-	// Lista pura ([{...}, {...}]): um pacote de esquemas, como o OpenTerminal Combo.
+	// Lista pura ([{...}, {...}]): um pacote de esquemas, como o Terminalz Combo.
 	if trimmed := strings.TrimSpace(string(data)); strings.HasPrefix(trimmed, "[") {
 		if err := json.Unmarshal(data, &inputs); err != nil || len(inputs) == 0 {
 			return ImportResult{}, invalid("a lista de esquemas está vazia ou é inválida")

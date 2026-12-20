@@ -159,7 +159,7 @@ func lockInstance(dataDir string) (*os.File, error) {
 	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		f.Close()
 		if errors.Is(err, syscall.EWOULDBLOCK) {
-			return nil, errors.New("o OpenTerminal já está aberto")
+			return nil, errors.New("o Terminalz já está aberto")
 		}
 		return nil, err
 	}

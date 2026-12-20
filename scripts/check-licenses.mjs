@@ -77,7 +77,7 @@ const undocumented = frontendDirect.filter((entry) => {
 const requiredContent = [
   'JetBrains Mono',
   'Cascadia Code',
-  'OpenTerminal Dark',
+  'Terminalz Dark',
   'Dracula',
   'Nord',
   'Solarized Dark',

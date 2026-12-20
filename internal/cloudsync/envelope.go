@@ -21,7 +21,7 @@ const (
 )
 
 var (
-	ErrNotSync     = errors.New("o arquivo da nuvem não é do OpenTerminal")
+	ErrNotSync     = errors.New("o arquivo da nuvem não é do Terminalz")
 	ErrWrongSecret = errors.New("a senha mestra deste aparelho não abre o cofre da nuvem")
 )
 

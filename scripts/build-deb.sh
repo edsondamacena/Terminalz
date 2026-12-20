@@ -19,7 +19,7 @@ done
 install -Dm644 /dev/stdin "$PKG/usr/share/applications/openterminal.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=OpenTerminal
+Name=Terminalz
 GenericName=Cliente SSH
 Comment=Cliente SSH com cofre criptografado
 Exec=/usr/bin/openterminal

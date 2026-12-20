@@ -46,7 +46,7 @@ public class SessionService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Conexões em segundo plano", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Mantém as conexões SSH abertas enquanto o OpenTerminal está minimizado");
+            ch.setDescription("Mantém as conexões SSH abertas enquanto o Terminalz está minimizado");
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
@@ -60,7 +60,7 @@ public class SessionService extends Service {
                 new Intent(this, SessionService.class).setAction(ACTION_QUIT), immutable);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("OpenTerminal")
+                .setContentTitle("Terminalz")
                 .setContentText("Ativo · as conexões continuam abertas em segundo plano")
                 .setContentIntent(tap)
                 .addAction(new Notification.Action.Builder(null, "Encerrar", quit).build())

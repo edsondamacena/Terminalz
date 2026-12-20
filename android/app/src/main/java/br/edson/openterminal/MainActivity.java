@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
             }
         } catch (IOException ignored) {
         }
-        runOnUiThread(() -> Toast.makeText(this, "O núcleo do OpenTerminal parou.", Toast.LENGTH_LONG).show());
+        runOnUiThread(() -> Toast.makeText(this, "O núcleo do Terminalz parou.", Toast.LENGTH_LONG).show());
     }
 
     private void drainErrors(Process p) {
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
     private void installApk(File apk) {
         if (!getPackageManager().canRequestPackageInstalls()) {
             // Uma vez só: o Android exige liberar "instalar apps desta fonte" para o OpenTerminal.
-            Toast.makeText(this, "Permita instalar atualizações do OpenTerminal e toque em Atualizar de novo.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Permita instalar atualizações do Terminalz e toque em Atualizar de novo.", Toast.LENGTH_LONG).show();
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + getPackageName())));
@@ -509,7 +509,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 android.content.ClipboardManager cm =
                         (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("OpenTerminal", text));
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Terminalz", text));
             });
         }
 

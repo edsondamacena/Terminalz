@@ -374,7 +374,7 @@ func TestColorSchemeStoreDeleteAndSeedRefresh(t *testing.T) {
 	for _, scheme := range schemes {
 		if scheme.ID == BrandSchemeID {
 			found = true
-			if scheme.Name != "OpenTerminal Dark" || scheme.Origin != model.SchemeBuiltin {
+			if scheme.Name != "Terminalz Dark" || scheme.Origin != model.SchemeBuiltin {
 				t.Fatalf("builtin não foi atualizado no Open: %+v", scheme)
 			}
 		}

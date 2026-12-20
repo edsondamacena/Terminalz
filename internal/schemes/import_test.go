@@ -164,7 +164,7 @@ func TestImportPlainArrayOfSchemes(t *testing.T) {
 }
 
 func TestImportComboPackFromRepo(t *testing.T) {
-	res, err := ImportFile(filepath.Join("..", "..", "temas", "OpenTerminal Combo.json"))
+	res, err := ImportFile(filepath.Join("..", "..", "temas", "Terminalz Combo.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

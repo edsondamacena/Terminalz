@@ -53,7 +53,7 @@ func hash(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToS
 
 func TestCheckEscolheOInstaladorDaPlataforma(t *testing.T) {
 	Repo = "dono/OpenTerminal"
-	defer func() { Repo = "edsondamacena/OpenTerminal" }()
+	defer func() { Repo = "edsondamacena/Terminalz" }()
 	i, err := Check(context.Background(), fake("x", ""), "2.0.0", "linux", "amd64")
 	if err != nil || !i.Available || i.Latest != "2.1.0" || i.AssetName != "openterminal_2.1.0_amd64.deb" {
 		t.Fatalf("%+v %v", i, err)
@@ -70,7 +70,7 @@ func TestCheckEscolheOInstaladorDaPlataforma(t *testing.T) {
 
 func TestDownloadConfereOSHA256(t *testing.T) {
 	Repo = "dono/OpenTerminal"
-	defer func() { Repo = "edsondamacena/OpenTerminal" }()
+	defer func() { Repo = "edsondamacena/Terminalz" }()
 	ctx, dir := context.Background(), t.TempDir()
 	deb := "conteudo do pacote"
 

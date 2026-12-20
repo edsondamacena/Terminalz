@@ -12,10 +12,10 @@
     "name": "emerson"
   },
   "info": {
-    "productName": "OpenTerminal",
-    "productVersion": "3.2.7",
-    "companyName": "",
-    "copyright": "© 2026 OpenTerminal",
+    "productName": "Terminalz",
+    "productVersion": "3.2.8",
+    "companyName": "Automationz",
+    "copyright": "© 2026 Automationz",
     "comments": "Cliente SSH local-first com cofre criptografado"
   }
 }
