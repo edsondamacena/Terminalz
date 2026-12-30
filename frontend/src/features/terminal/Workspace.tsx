@@ -17,7 +17,9 @@ import { MAX_ATTEMPTS, stopAutoReconnect, useAutoReconnect } from './autoReconne
 import { runShortcut } from './commands';
 import { HostKeyDialog } from './HostKeyDialog';
 import { openLocal } from './openLocal';
-import { reconnect } from './reconnect';
+import { historyOf } from './persist';
+import { canReconnect, reconnect, reconnectAll } from './reconnect';
+import { RemoteTabsButton } from './RemoteTabs';
 import { PasteConfirmDialog } from './PasteConfirmDialog';
 import { PromptDialog } from './PromptDialog';
 import { TabBar } from './TabBar';
@@ -49,6 +51,7 @@ function BannerIcon({ state }: { state: Tab['state'] }) {
 function Banner({ tab }: { tab: Tab }) {
   const pending = useAutoReconnect((r) => r.pending[tab.id]);
   const seconds = useSecondsUntil(pending?.at);
+  const disconnected = useSessions((st) => st.tabs.filter(canReconnect).length);
   if (pending && (tab.state === 'disconnected' || tab.state === 'error')) {
     return (
       <div className={s.banner} role="status">
@@ -76,15 +79,16 @@ function Banner({ tab }: { tab: Tab }) {
       <div className={s.banner} role="status">
         <BannerIcon state={tab.state} />
         <span className={s.bannerText}>
-          {t.terminal.disconnected}
+          {tab.reason === null && historyOf(tab.id) ? t.terminal.restored : t.terminal.disconnected}
           {tab.reason ? ` — ${tab.reason}` : ''}
         </span>
-        {(tab.kind === 'ssh' || tab.kind === 'telnet') && (
-          <Button variant="primary" onClick={() => void reconnect(tab)}>
-            <RefreshIcon />
-            {t.terminal.reconnect}
-          </Button>
+        {disconnected > 1 && (
+          <Button onClick={() => void reconnectAll()}>{t.terminal.reconnectAll(disconnected)}</Button>
         )}
+        <Button variant="primary" onClick={() => void reconnect(tab)}>
+          <RefreshIcon />
+          {tab.kind === 'local' ? t.terminal.reopenLocal : t.terminal.reconnect}
+        </Button>
       </div>
     );
   }
@@ -159,7 +163,7 @@ export function Workspace() {
 
   return (
     <>
-      <TabBar newTabItems={newLocal} />
+      <TabBar newTabItems={newLocal} trailing={<RemoteTabsButton />} />
       <div className={`${app.content} solid`} data-terminal-area>
         {/* Sob a página de configurações as abas ficam escondidas, não desmontadas:
             sessões e tamanho do xterm seguem intactos (FR-168). */}

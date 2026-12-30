@@ -22,7 +22,7 @@ import type { PopoverAnchor } from '../../ui/Popover';
 import { NameDialog } from '../../ui/NameDialog';
 import { toastError } from '../../ui/Toast';
 import { focusUnlock } from '../vault/UnlockScreen';
-import { homeOf } from './openSftp';
+import { homeOf, rememberPath } from './openSftp';
 import { TransferPanel } from './TransferPanel';
 import s from './sftp.module.css';
 
@@ -103,6 +103,7 @@ export function SftpView({ tab, active }: SftpViewProps) {
         return;
       }
       setShown(path);
+      rememberPath(sessionId, path);
       setEntries(res.value);
       setSelected(new Set());
       setAnchor(null);
@@ -284,7 +285,7 @@ export function SftpView({ tab, active }: SftpViewProps) {
       aria-label={tab.title}
       data-session-id={sessionId}
     >
-      {tab.state === 'disconnected' && (
+      {(tab.state === 'disconnected' || tab.state === 'error') && (
         <div className={s.banner} role="status">
           <span className={s.bannerText}>
             {t.terminal.disconnected}

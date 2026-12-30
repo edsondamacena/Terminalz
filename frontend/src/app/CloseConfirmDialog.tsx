@@ -4,17 +4,25 @@ import type { ActiveSummary } from '@shared/model/types';
 import { t } from '../i18n/pt-BR';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { flushWorkspace } from '../features/terminal/persist';
+import { useUi } from '../stores/ui';
 
 export function CloseConfirmDialog() {
   const [summary, setSummary] = useState<ActiveSummary | null>(null);
 
   useEffect(() => window.openterminal.app.onCloseRequested(setSummary), []);
 
+  const keepsTabs = useUi((u) => u.settings?.restoreTabs ?? false);
+
   if (!summary) return null;
 
   const answer = (confirmed: boolean) => {
     setSummary(null);
-    void window.openterminal.app.confirmClose(confirmed);
+    if (!confirmed) {
+      void window.openterminal.app.confirmClose(false);
+      return;
+    }
+    void flushWorkspace().finally(() => void window.openterminal.app.confirmClose(true));
   };
   const items = [
     summary.sessions > 0 && t.closing.sessions(summary.sessions),
@@ -52,6 +60,7 @@ export function CloseConfirmDialog() {
           <li key={item}>{item}</li>
         ))}
       </ul>
+      {keepsTabs && summary.sessions > 0 && <p style={{ margin: 0 }}>{t.closing.keepsTabs}</p>}
     </Dialog>
   );
 }

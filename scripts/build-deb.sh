@@ -27,7 +27,7 @@ Icon=openterminal
 Terminal=false
 Categories=Network;RemoteAccess;System;TerminalEmulator;
 Keywords=ssh;sftp;terminal;servidor;
-StartupWMClass=OpenTerminal
+StartupWMClass=Terminalz
 StartupNotify=true
 EOF
 

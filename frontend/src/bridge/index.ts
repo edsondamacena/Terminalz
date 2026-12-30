@@ -122,6 +122,7 @@ function createApi(): OpenTerminalApi {
   const A = 'AppService';
   const P = 'ProfileService';
   const Y = 'SyncService';
+  const T = 'WorkspaceService';
   return {
     vault: {
       getStatus: () => call(V, 'GetStatus'),
@@ -250,6 +251,13 @@ function createApi(): OpenTerminalApi {
       disconnect: () => call(Y, 'Disconnect'),
       syncNow: () => call(Y, 'SyncNow'),
       onStatus: ev('sync:status'),
+    },
+    workspace: {
+      load: () => call(T, 'Load'),
+      saveLayout: (tabs, activeId) => call(T, 'SaveLayout', { tabs, activeId }),
+      saveHistory: (tabId, history) => call(T, 'SaveHistory', tabId, { ...history, savedAt: '' }),
+      listRemote: () => call(T, 'ListRemote'),
+      openRemote: (device, tabId) => call(T, 'OpenRemote', device, tabId),
     },
   };
 }

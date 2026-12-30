@@ -43,6 +43,7 @@ type Services struct {
 	profileService    *ProfileService
 	appService        *AppService
 	syncService       *SyncService
+	workspaceService  *WorkspaceService
 	closeGuard        *appwin.CloseGuard
 	// closing: o Close do cofre ao sair também avisa "bloqueado", mas não é decisão do usuário.
 	closing atomic.Bool
@@ -106,13 +107,24 @@ func newServices(dataDir string, kdf func([]byte) vault.KDFParams) (*Services, e
 		s.rememberUnlock()
 		s.syncService.unlocked(password)
 	}
-	s.vaultService.onErase = s.forgetUnlock
+	s.workspaceService = newWorkspaceService(store, dataDir, s.sessions, s.sessionService, s.syncService.engine, preferences.Get)
+	s.syncService.onIdle = s.workspaceService.kick
+	s.syncService.onDisconnect = s.workspaceService.withdraw
+	s.appService.onPreferences = s.workspaceService.preferencesChanged
+	s.vaultService.onErase = func() {
+		s.workspaceService.erase()
+		s.forgetUnlock()
+	}
 	store.OnStatus(func(status vault.Status) {
 		if status.State == vault.StateLocked && !s.closing.Load() {
 			s.forgetUnlock()
 		}
 	})
-	s.vaultService.onPasswordChange = s.syncService.passwordChanged
+	s.vaultService.onPasswordChange = func(old, next string) {
+		// A chave da nuvem muda: as abas voltam a ser enviadas, cifradas com a nova.
+		s.workspaceService.touch()
+		s.syncService.passwordChanged(old, next)
+	}
 	return s, nil
 }
 
@@ -132,7 +144,7 @@ func (s *Services) connectForward(hostID string) (forwarding.Client, error) {
 
 // Bound devolve as structs que o main.go passa para options.App.Bind.
 func (s *Services) Bound() []any {
-	return []any{s.vaultService, s.hostService, s.credentialService, s.sessionService, s.sftpService, s.forwardService, s.profileService, s.appService, s.syncService}
+	return []any{s.vaultService, s.hostService, s.credentialService, s.sessionService, s.sftpService, s.forwardService, s.profileService, s.appService, s.syncService, s.workspaceService}
 }
 
 // Context é o contexto do Wails, disponível depois de Startup.
@@ -163,6 +175,8 @@ func (s *Services) BeforeClose(ctx context.Context) bool {
 
 func (s *Services) Shutdown(ctx context.Context) {
 	s.closing.Store(true)
+	// Antes de derrubar as sessões: ainda dá para ler a pasta dos shells e enviar as abas.
+	s.workspaceService.shutdown()
 	s.forwards.CloseAll()
 	s.sessions.CloseAll()
 	_ = s.store.Close()

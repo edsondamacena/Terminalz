@@ -52,6 +52,10 @@ type Preferences struct {
 	// Highlight pinta palavras de rede (up/down, IPs, interfaces) em saídas sem cor própria.
 	Highlight     bool `json:"highlight"`
 	AutoReconnect bool `json:"autoReconnect"`
+	// RestoreTabs guarda (cifradas) as abas e o texto delas para a próxima abertura do app.
+	RestoreTabs bool `json:"restoreTabs"`
+	// SyncTabs manda as abas salvas para o Google Drive, para abrir em outro aparelho.
+	SyncTabs bool `json:"syncTabs"`
 	// Backspace: "ctrlh" (^H, padrão: equipamentos de rede apagam com Ctrl+H) ou "del" (^?).
 	Backspace string `json:"backspace"`
 	// DeleteKey: o que a tecla Delete manda. "backspace" (padrão: apaga para trás, como o
@@ -78,6 +82,8 @@ func DefaultPreferences() Preferences {
 		BoldBright:         true,
 		Highlight:          true,
 		AutoReconnect:      false,
+		RestoreTabs:        true,
+		SyncTabs:           true,
 		Backspace:          "ctrlh",
 		DeleteKey:          "backspace",
 	}

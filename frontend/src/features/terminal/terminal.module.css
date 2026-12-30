@@ -309,3 +309,33 @@
   white-space: pre;
   user-select: text;
 }
+
+/* Abas de outros aparelhos (RemoteTabs). */
+.remoteNote {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.remoteList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.remoteRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.remoteName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

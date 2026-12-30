@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"context"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -35,10 +36,52 @@ type SessionService struct {
 	transferCount func() int
 	// eraseChar diz o byte do Backspace (preferência) para o VERASE do PTY SSH.
 	eraseChar func() byte
+
+	localMu sync.Mutex
+	// locals guarda como reabrir as abas locais restauradas.
+	locals map[string]localSpec
+}
+
+type localSpec struct {
+	shell string
+	dir   string
 }
 
 func newSessionService(store *vault.Store, sessions *session.Manager) *SessionService {
-	return &SessionService{store: store, sessions: sessions}
+	return &SessionService{store: store, sessions: sessions, locals: map[string]localSpec{}}
+}
+
+// restore recria uma aba salva, desconectada; o botão Reconectar da interface a põe no ar.
+func (s *SessionService) restore(id string, kind session.Kind, hostID *string, local localSpec) {
+	if kind == session.KindLocal {
+		s.localMu.Lock()
+		s.locals[id] = local
+		s.localMu.Unlock()
+	}
+	s.sessions.Restore(id, kind, hostID)
+	if kind == session.KindSFTP {
+		// SFTP não tem tela: o tamanho só libera a conexão (como em SftpService.Open).
+		_ = s.sessions.Resize(id, 1, 1)
+	}
+}
+
+func (s *SessionService) reconnectLocal(sessionID string) error {
+	s.localMu.Lock()
+	spec, ok := s.locals[sessionID]
+	s.localMu.Unlock()
+	if !ok {
+		return apperr.New(apperr.InvalidInput)
+	}
+	process, err := localpty.NewIn(localpty.Shell(spec.shell), spec.dir)
+	if err != nil {
+		// Shell de outro aparelho ou desinstalado: abre o padrão daqui.
+		if process, err = localpty.NewIn(localpty.DefaultShell(), spec.dir); err != nil {
+			return err
+		}
+	}
+	return s.sessions.Reconnect(sessionID, func(context.Context, session.Interactor) (session.Conn, error) {
+		return process, nil
+	})
 }
 
 func (s *SessionService) OpenSsh(hostID string) (OpenSessionResult, error) {
@@ -100,6 +143,9 @@ func (s *SessionService) Reconnect(sessionID string) error {
 	if err != nil {
 		return clean(err)
 	}
+	if current.Kind == session.KindLocal {
+		return clean(s.reconnectLocal(sessionID))
+	}
 	if current.HostID == nil {
 		return apperr.New(apperr.InvalidInput)
 	}
@@ -131,6 +177,9 @@ func (s *SessionService) Close(sessionID string) error {
 	if err := validate.UUID(sessionID); err != nil {
 		return clean(err)
 	}
+	s.localMu.Lock()
+	delete(s.locals, sessionID)
+	s.localMu.Unlock()
 	return clean(s.sessions.Close(sessionID))
 }
 

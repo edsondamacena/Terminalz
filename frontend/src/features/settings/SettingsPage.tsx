@@ -39,6 +39,7 @@ import { NumberField } from '../../ui/NumberField';
 import { Select } from '../../ui/Select';
 import { ShellIcon } from '../../ui/ShellIcon';
 import { toastError, toastInfo } from '../../ui/Toast';
+import { flushWorkspace } from '../terminal/persist';
 import { focusTerminal } from '../terminal/terminalRegistry';
 import { ChangePasswordDialog } from '../vault/ChangePasswordDialog';
 import { EraseVaultDialog } from '../vault/EraseVaultDialog';
@@ -202,6 +203,24 @@ function TerminalBehavior({ settings }: { settings: Settings }) {
         hint={t.settings.autoReconnectHint}
         checked={settings.autoReconnect}
         onChange={(e) => void saveUi({ autoReconnect: e.target.checked })}
+      />
+      <Checkbox
+        label={t.settings.restoreTabs}
+        hint={t.settings.restoreTabsHint}
+        checked={settings.restoreTabs}
+        onChange={(e) => {
+          const restoreTabs = e.target.checked;
+          void saveUi({ restoreTabs }).then(() => {
+            if (restoreTabs) void flushWorkspace(true);
+          });
+        }}
+      />
+      <Checkbox
+        label={t.settings.syncTabs}
+        hint={t.settings.syncTabsHint}
+        checked={settings.syncTabs}
+        disabled={!settings.restoreTabs}
+        onChange={(e) => void saveUi({ syncTabs: e.target.checked })}
       />
       <Select
         label={t.settings.bell}

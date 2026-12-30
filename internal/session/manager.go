@@ -131,6 +131,11 @@ type ExitCoder interface {
 	ExitCode() *int
 }
 
+// cwdReporter é implementado por shells locais: a pasta onde o shell está agora.
+type cwdReporter interface {
+	Cwd() string
+}
+
 type latencyReporter interface {
 	Latency() time.Duration
 }
@@ -190,9 +195,18 @@ func (m *Manager) Open(kind Kind, hostID *string, dial Dialer) string {
 // OpenID abre uma sessão com id previamente reservado. Serviços que precisam devolver o id
 // apenas depois de concluir uma conexão interativa (como SFTP) usam este caminho.
 func (m *Manager) OpenID(id string, kind Kind, hostID *string, dial Dialer) string {
+	return m.start(id, kind, hostID, StateConnecting, dial)
+}
+
+// Restore recria uma sessão salva de outra execução, desconectada: nada é discado até o Reconnect.
+func (m *Manager) Restore(id string, kind Kind, hostID *string) string {
+	return m.start(id, kind, hostID, StateDisconnected, nil)
+}
+
+func (m *Manager) start(id string, kind Kind, hostID *string, state State, dial Dialer) string {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Session{ID: id, Kind: kind, HostID: hostID, m: m, ctx: ctx, cancel: cancel,
-		state: StateConnecting, sized: make(chan struct{}), reconnect: make(chan Dialer, 1),
+		state: state, sized: make(chan struct{}), reconnect: make(chan Dialer, 1),
 		hostKey: make(chan bool, 1), prompt: make(chan []string, 1)}
 	s.out = NewBatcher(func(data string) { s.emit(EventData, DataEvent{SessionID: s.ID, Data: data}) })
 	m.mu.Lock()
@@ -409,6 +423,21 @@ func (m *Manager) SizeOf(id string) (cols, rows int, ok bool) {
 	return s.size.cols, s.size.rows, true
 }
 
+// Cwd devolve a pasta atual do shell local de uma sessão no ar; "" quando não dá para saber.
+func (m *Manager) Cwd(id string) string {
+	s, err := m.get(id)
+	if err != nil {
+		return ""
+	}
+	s.mu.Lock()
+	conn := s.conn
+	s.mu.Unlock()
+	if r, ok := conn.(cwdReporter); ok {
+		return r.Cwd()
+	}
+	return ""
+}
+
 func (s *Session) State() State {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -541,7 +570,10 @@ func drain[T any](ch chan T) {
 func (s *Session) run(dial Dialer) {
 	defer s.wg.Done()
 	for {
-		s.connect(dial)
+		// Sem dialer é uma sessão restaurada: espera o primeiro Reconnect.
+		if dial != nil {
+			s.connect(dial)
+		}
 		select {
 		case <-s.ctx.Done():
 			return

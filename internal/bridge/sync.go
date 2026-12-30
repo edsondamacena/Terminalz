@@ -37,6 +37,10 @@ type SyncService struct {
 	engine  *cloudsync.Engine
 	context func() context.Context
 	emit    func(string, any)
+	// onIdle roda a cada sincronização concluída (as abas pendentes pegam carona).
+	onIdle func()
+	// onDisconnect roda com a conta ainda ligada.
+	onDisconnect func()
 
 	mu     sync.Mutex
 	email  string
@@ -45,7 +49,12 @@ type SyncService struct {
 
 func newSyncService(store *vault.Store, kdf func([]byte) vault.KDFParams, ctx func() context.Context, emit func(string, any)) *SyncService {
 	s := &SyncService{store: store, context: ctx, emit: emit}
-	s.engine = cloudsync.NewEngine(store, kdf, func(cloudsync.Status) { s.emit("sync:status", s.status()) })
+	s.engine = cloudsync.NewEngine(store, kdf, func(st cloudsync.Status) {
+		s.emit("sync:status", s.status())
+		if st.State == "idle" && s.onIdle != nil {
+			s.onIdle()
+		}
+	})
 	s.engine.KeyReady = s.keepKey
 	store.OnChange(s.engine.Changed)
 	store.OnStatus(func(st vault.Status) {
@@ -163,6 +172,10 @@ func (s *SyncService) CancelConnect() error {
 // Disconnect desliga a conta neste aparelho e revoga o acesso no Google. O arquivo na nuvem
 // fica (os outros aparelhos continuam usando).
 func (s *SyncService) Disconnect() (SyncStatus, error) {
+	// As abas deste aparelho saem da nuvem junto; o cofre fica para os outros aparelhos.
+	if s.onDisconnect != nil {
+		s.onDisconnect()
+	}
 	var link googleLink
 	if ok, _ := s.store.Preference(googlePref, &link); ok && len(link.Token) > 0 {
 		if token, err := s.store.OpenSecret(googleSecret, link.Token); err == nil {

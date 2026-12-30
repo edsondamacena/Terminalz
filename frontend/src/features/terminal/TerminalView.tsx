@@ -4,13 +4,14 @@ import { mapBackspace, mapDelete } from './backspace';
 import { applyCtrl, copyText, setActiveTerminal } from './mobileKeys';
 import { attachTouchGestures } from './touchGestures';
 import { FitAddon } from '@xterm/addon-fit';
+import { SerializeAddon } from '@xterm/addon-serialize';
 import { SearchAddon } from '@xterm/addon-search';
 import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
-import type { Tab } from '../../stores/sessions';
+import { isLive, useSessions, type Tab } from '../../stores/sessions';
 import { effectiveProfile, useProfiles } from '../../stores/profiles';
 import { useUi } from '../../stores/ui';
 import { useVault } from '../../stores/vault';
@@ -22,6 +23,8 @@ import { attach } from './dataBus';
 import { needsConfirm } from './paste';
 import { applyProfile, cssFontFamily, schemeOf, schemeTheme, withAlpha } from './profile';
 import { SearchBar } from './SearchBar';
+import { historyOf, markDirty } from './persist';
+import { createReconnectGuard, takeSnapshot, writeHistory } from './snapshot';
 import { registerTerminal } from './terminalRegistry';
 import { countResize, registerProbe } from './testProbe';
 import s from './terminal.module.css';
@@ -55,6 +58,7 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
   const fitRef = useRef<FitAddon | null>(null);
   const fitNowRef = useRef<() => void>(() => undefined);
   const activeRef = useRef(active);
+  const guardRef = useRef<(() => void) | null>(null);
   const profile = useProfiles((p) => effectiveProfile(tab.hostId, p.global, p.overrides));
   const scheme = useProfiles((p) => schemeOf(p.schemes, profile.colorSchemeId));
   const unlocked = useVault((v) => v.status?.state === 'unlocked');
@@ -88,6 +92,8 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
     term.loadAddon(fit);
     const search = new SearchAddon();
     term.loadAddon(search);
+    const serializer = new SerializeAddon();
+    term.loadAddon(serializer);
     // Ctrl+clique abre no navegador padrão; o app não faz a requisição (FR-145).
     term.loadAddon(
       new WebLinksAddon((event, uri) => {
@@ -103,8 +109,10 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
     const sessionId = tab.id;
     const api = window.openterminal.sessions;
     let lastSize: { cols: number; rows: number } | null = null;
+    // Texto salvo entra no tamanho em que foi gravado; só depois o terminal se ajusta à janela.
+    let restoring = false;
     const fitAndResize = () => {
-      if (!activeRef.current || container.clientWidth <= 0 || container.clientHeight <= 0) return;
+      if (restoring || !activeRef.current || container.clientWidth <= 0 || container.clientHeight <= 0) return;
       fit.fit();
       const size = { cols: term.cols, rows: term.rows };
       if (size.cols <= 0 || size.rows <= 0) return;
@@ -118,6 +126,7 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
     const unregisterTerminal = registerTerminal(sessionId, {
       term,
       search,
+      snapshot: () => (restoring ? null : takeSnapshot(term, serializer)),
       focus: () => {
         if (activeRef.current) term.focus();
       },
@@ -128,7 +137,23 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
     const joiner = createLineJoiner((data) => {
       term.write(highlight(data));
     });
-    const detach = attach(sessionId, (data) => {
+    const guard = createReconnectGuard(term, serializer);
+    const saved = historyOf(sessionId);
+    if (saved) {
+      restoring = true;
+      writeHistory(term, saved, () => {
+        restoring = false;
+        fitAndResize();
+      });
+      if (!isLive(useSessions.getState().tabs.find((x) => x.id === sessionId)?.state ?? 'closed'))
+        guard.arm();
+    }
+    guardRef.current = () => {
+      joiner.flush();
+      guard.down();
+    };
+    const detach = attach(sessionId, (raw) => {
+      const data = guard.filter(raw);
       if (useUi.getState().settings?.highlight ?? true) joiner.push(data);
       else {
         joiner.flush();
@@ -139,6 +164,9 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
       const settings = behavior();
       const keyed = mapDelete(applyCtrl(data), settings?.deleteKey ?? 'backspace');
       void api.write(sessionId, mapBackspace(keyed, settings?.backspace ?? 'ctrlh'));
+    });
+    const onParsed = term.onWriteParsed(() => {
+      if (!restoring) markDirty(sessionId);
     });
     const onBell = term.onBell(() => {
       ringBell(behavior()?.bell ?? 'visual', container.parentElement ?? container);
@@ -267,6 +295,8 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
       container.removeEventListener('touchstart', markTouch, true);
       detachGestures();
       onData.dispose();
+      onParsed.dispose();
+      guardRef.current = null;
       onBell.dispose();
       detach();
       joiner.flush(); // o resto da última linha não fica preso no timer
@@ -312,6 +342,12 @@ export function TerminalView({ tab, active, banner }: TerminalViewProps) {
       webgl?.dispose();
     };
   }, [active]);
+
+  // Caiu: tira o terminal da tela cheia sem perder o que estava nela, pronto para reconectar.
+  const down = tab.state === 'disconnected' || tab.state === 'error' || tab.state === 'closed';
+  useEffect(() => {
+    if (down) guardRef.current?.();
+  }, [down]);
 
   // Negrito em cores claras (FR-177) muda ao vivo, como o perfil.
   const boldBright = useUi((u) => u.settings?.boldBright ?? true);

@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"net/textproto"
 	"net/url"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,11 +35,11 @@ type Drive struct {
 	mu      sync.Mutex
 	access  string
 	expires time.Time
-	fileID  string
+	fileIDs map[string]string // nome → id
 }
 
 func NewDrive(c Client, refreshToken string) *Drive {
-	return &Drive{client: c, refresh: refreshToken, http: &http.Client{Timeout: 90 * time.Second}}
+	return &Drive{client: c, refresh: refreshToken, fileIDs: map[string]string{}, http: &http.Client{Timeout: 90 * time.Second}}
 }
 
 func (d *Drive) token(ctx context.Context) (string, error) {
@@ -91,17 +93,17 @@ func (d *Drive) do(ctx context.Context, method, u string, body io.Reader, conten
 	return resp, nil
 }
 
-// find acha o arquivo do cofre; com mais de um (dois aparelhos criaram juntos), o mais recente.
-func (d *Drive) find(ctx context.Context) (string, error) {
+// find acha um arquivo do app pelo nome; com mais de um (dois aparelhos criaram juntos), o mais recente.
+func (d *Drive) find(ctx context.Context, name string) (string, error) {
 	d.mu.Lock()
-	id := d.fileID
+	id := d.fileIDs[name]
 	d.mu.Unlock()
 	if id != "" {
 		return id, nil
 	}
 	q := url.Values{
 		"spaces":  {"appDataFolder"},
-		"q":       {fmt.Sprintf("name = '%s' and trashed = false", fileName)},
+		"q":       {fmt.Sprintf("name = '%s' and trashed = false", name)},
 		"orderBy": {"modifiedTime desc"},
 		"fields":  {"files(id)"},
 	}
@@ -122,13 +124,73 @@ func (d *Drive) find(ctx context.Context) (string, error) {
 		return "", nil
 	}
 	d.mu.Lock()
-	d.fileID = list.Files[0].ID
+	d.fileIDs[name] = list.Files[0].ID
 	d.mu.Unlock()
 	return list.Files[0].ID, nil
 }
 
-func (d *Drive) Download(ctx context.Context) ([]byte, error) {
-	id, err := d.find(ctx)
+// Download e Upload são do cofre (cloudsync.Remote); os *File, das abas (cloudsync.FileRemote).
+func (d *Drive) Download(ctx context.Context) ([]byte, error) { return d.DownloadFile(ctx, fileName) }
+
+func (d *Drive) Upload(ctx context.Context, data []byte) error {
+	return d.UploadFile(ctx, fileName, data)
+}
+
+// ListFiles devolve os nomes que começam com prefix, do mais recente ao mais antigo.
+func (d *Drive) ListFiles(ctx context.Context, prefix string) ([]string, error) {
+	q := url.Values{
+		"spaces":   {"appDataFolder"},
+		"q":        {fmt.Sprintf("name contains '%s' and trashed = false", prefix)},
+		"orderBy":  {"modifiedTime desc"},
+		"pageSize": {"100"},
+		"fields":   {"files(id,name)"},
+	}
+	resp, err := d.do(ctx, http.MethodGet, filesURL+"?"+q.Encode(), nil, "")
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var list struct {
+		Files []struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		} `json:"files"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&list); err != nil {
+		return nil, err
+	}
+	names := []string{}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for _, f := range list.Files {
+		if !strings.HasPrefix(f.Name, prefix) || slices.Contains(names, f.Name) {
+			continue
+		}
+		d.fileIDs[f.Name] = f.ID
+		names = append(names, f.Name)
+	}
+	return names, nil
+}
+
+// DeleteFile apaga o arquivo; não existir já é o resultado pedido.
+func (d *Drive) DeleteFile(ctx context.Context, name string) error {
+	id, err := d.find(ctx, name)
+	if err != nil || id == "" {
+		return err
+	}
+	resp, err := d.do(ctx, http.MethodDelete, filesURL+"/"+url.PathEscape(id), nil, "")
+	d.mu.Lock()
+	delete(d.fileIDs, name)
+	d.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	resp.Body.Close()
+	return nil
+}
+
+func (d *Drive) DownloadFile(ctx context.Context, name string) ([]byte, error) {
+	id, err := d.find(ctx, name)
 	if err != nil {
 		return nil, err
 	}
@@ -139,7 +201,7 @@ func (d *Drive) Download(ctx context.Context) ([]byte, error) {
 	if err != nil {
 		// Arquivo apagado por fora: procura de novo na próxima vez.
 		d.mu.Lock()
-		d.fileID = ""
+		delete(d.fileIDs, name)
 		d.mu.Unlock()
 		return nil, err
 	}
@@ -154,8 +216,8 @@ func (d *Drive) Download(ctx context.Context) ([]byte, error) {
 	return data, nil
 }
 
-func (d *Drive) Upload(ctx context.Context, data []byte) error {
-	id, err := d.find(ctx)
+func (d *Drive) UploadFile(ctx context.Context, name string, data []byte) error {
+	id, err := d.find(ctx, name)
 	if err != nil {
 		return err
 	}
@@ -163,6 +225,10 @@ func (d *Drive) Upload(ctx context.Context, data []byte) error {
 		resp, err := d.do(ctx, http.MethodPatch, uploadURL+"/"+url.PathEscape(id)+"?uploadType=media",
 			bytes.NewReader(data), "application/octet-stream")
 		if err != nil {
+			// Pode ter sido apagado por fora: procura de novo na próxima vez.
+			d.mu.Lock()
+			delete(d.fileIDs, name)
+			d.mu.Unlock()
 			return err
 		}
 		resp.Body.Close()
@@ -170,7 +236,7 @@ func (d *Drive) Upload(ctx context.Context, data []byte) error {
 	}
 	var body bytes.Buffer
 	w := multipart.NewWriter(&body)
-	meta, _ := json.Marshal(map[string]any{"name": fileName, "parents": []string{"appDataFolder"}})
+	meta, _ := json.Marshal(map[string]any{"name": name, "parents": []string{"appDataFolder"}})
 	part, _ := w.CreatePart(textproto.MIMEHeader{"Content-Type": {"application/json; charset=UTF-8"}})
 	_, _ = part.Write(meta)
 	part, _ = w.CreatePart(textproto.MIMEHeader{"Content-Type": {"application/octet-stream"}})
@@ -187,7 +253,7 @@ func (d *Drive) Upload(ctx context.Context, data []byte) error {
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&created); err == nil && created.ID != "" {
 		d.mu.Lock()
-		d.fileID = created.ID
+		d.fileIDs[name] = created.ID
 		d.mu.Unlock()
 	}
 	return nil

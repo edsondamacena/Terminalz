@@ -27,6 +27,7 @@ Versões e licenças conferidas nos manifestos instalados em `frontend/node_modu
 | `@floating-ui/react-dom` 2.1.9 | https://github.com/floating-ui/floating-ui | MIT | posicionamento de menus e popovers |
 | `@xterm/addon-fit` 0.11.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-fit | MIT | ajuste do terminal ao contêiner |
 | `@xterm/addon-search` 0.16.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-search | MIT | busca no conteúdo do terminal |
+| `@xterm/addon-serialize` 0.14.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-serialize | MIT | salvar e devolver o texto das abas |
 | `@xterm/addon-unicode11` 0.9.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-unicode11 | MIT | largura e segmentação de caracteres Unicode 11 |
 | `@xterm/addon-web-links` 0.12.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-web-links | MIT | detecção de links na saída do terminal |
 | `@xterm/addon-webgl` 0.19.0 | https://github.com/xtermjs/xterm.js/tree/master/addons/addon-webgl | MIT | renderização acelerada do terminal |

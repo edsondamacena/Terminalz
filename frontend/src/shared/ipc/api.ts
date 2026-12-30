@@ -34,6 +34,10 @@ import type {
   VaultSettings,
   VaultStatus,
   SyncStatus,
+  RemoteDevice,
+  RestoredTab,
+  SavedTab,
+  TabHistory,
   UpdateInfo,
   UpdateResult,
 } from '../model/types';
@@ -178,6 +182,16 @@ export interface OpenTerminalApi {
     syncNow: () => R<SyncStatus>;
     onStatus: On<SyncStatus>;
   };
+  /** Abas salvas entre execuções e entre aparelhos. */
+  workspace: {
+    /** Recria as abas salvas, desconectadas; precisa do cofre desbloqueado. */
+    load: () => R<{ tabs: RestoredTab[]; activeId: string }>;
+    saveLayout: (tabs: SavedTab[], activeId: string) => R<void>;
+    saveHistory: (tabId: string, history: Omit<TabHistory, 'savedAt'>) => R<void>;
+    listRemote: () => R<RemoteDevice[]>;
+    /** Cópia da aba de outro aparelho, com id novo e desconectada. */
+    openRemote: (device: string, tabId: string) => R<RestoredTab>;
+  };
 }
 
 export type ApiModule = keyof OpenTerminalApi;
@@ -300,6 +314,10 @@ export const API_SHAPE = {
   sync: {
     invoke: ['getStatus', 'connect', 'cancelConnect', 'disconnect', 'syncNow'],
     events: ['onStatus'],
+  },
+  workspace: {
+    invoke: ['load', 'saveLayout', 'saveHistory', 'listRemote', 'openRemote'],
+    events: [],
   },
 } as const satisfies {
   [M in ApiModule]: {

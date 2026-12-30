@@ -11,6 +11,11 @@ export function homeOf(sessionId: string): string {
   return homes.get(sessionId) ?? '/';
 }
 
+/** Pasta em que a aba está, para ela voltar no mesmo lugar depois de reabrir o app. */
+export function rememberPath(sessionId: string, path: string): void {
+  homes.set(sessionId, path);
+}
+
 export async function openSftp(host: HostView): Promise<void> {
   const res = await window.openterminal.sftp.open(host.id);
   if (!res.ok) {

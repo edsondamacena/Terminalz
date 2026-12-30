@@ -25,6 +25,7 @@ type AppService struct {
 	toggleMaximise func(context.Context)
 	quit           func(context.Context)
 	openURL        func(context.Context, string)
+	onPreferences  func()
 }
 
 func newAppService(
@@ -184,6 +185,18 @@ func (s *AppService) UpdatePreferences(patch PreferencesPatch) (appwin.Preferenc
 				return appwin.Preferences{}, apperr.New(apperr.InvalidInput)
 			}
 			preferences.AutoReconnect = value
+		case "restoreTabs":
+			value, ok := raw.(bool)
+			if !ok {
+				return appwin.Preferences{}, apperr.New(apperr.InvalidInput)
+			}
+			preferences.RestoreTabs = value
+		case "syncTabs":
+			value, ok := raw.(bool)
+			if !ok {
+				return appwin.Preferences{}, apperr.New(apperr.InvalidInput)
+			}
+			preferences.SyncTabs = value
 		case "backspace":
 			value, ok := raw.(string)
 			if !ok || !appwin.ValidBackspace(value) {
@@ -204,6 +217,9 @@ func (s *AppService) UpdatePreferences(patch PreferencesPatch) (appwin.Preferenc
 		return appwin.Preferences{}, clean(err)
 	}
 	s.appearance.EmitCurrent()
+	if s.onPreferences != nil {
+		s.onPreferences()
+	}
 	return preferences, nil
 }
 

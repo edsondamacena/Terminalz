@@ -25,7 +25,8 @@ var contract = map[string][]string{
 		"ExportScheme", "ListFonts"},
 	"AppService": {"GetAppearance", "GetPreferences", "ListLocalShells", "UpdatePreferences", "ConfirmClose",
 		"WindowMinimise", "WindowToggleMaximise", "WindowClose", "OpenExternalUrl", "CheckUpdate", "InstallUpdate"},
-	"SyncService": {"GetStatus", "Connect", "CancelConnect", "Disconnect", "SyncNow"},
+	"SyncService":      {"GetStatus", "Connect", "CancelConnect", "Disconnect", "SyncNow"},
+	"WorkspaceService": {"Load", "SaveLayout", "SaveHistory", "ListRemote", "OpenRemote"},
 }
 
 func TestBoundServicesMatchContract(t *testing.T) {

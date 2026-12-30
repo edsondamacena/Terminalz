@@ -5,6 +5,7 @@ package localpty
 import (
 	"io"
 	"os"
+	"strconv"
 	"sync"
 
 	gopty "github.com/aymanbagabas/go-pty"
@@ -20,6 +21,8 @@ type PTY interface {
 type Process struct {
 	path string
 	args []string
+	// dir é a pasta inicial; vazia ou inexistente cai na pasta do usuário.
+	dir string
 
 	mu       sync.Mutex
 	pty      PTY
@@ -38,7 +41,32 @@ func New(shell Shell) (*Process, error) {
 	return &Process{path: resolved.path, args: append([]string{}, resolved.args...), exited: make(chan struct{})}, nil
 }
 
+// NewIn abre o shell numa pasta (aba restaurada volta para onde estava).
+func NewIn(shell Shell, dir string) (*Process, error) {
+	p, err := New(shell)
+	if err != nil {
+		return nil, err
+	}
+	p.dir = dir
+	return p, nil
+}
+
 func (p *Process) Path() string { return p.path }
+
+// Cwd é a pasta atual do shell, lida do /proc; "" onde ele não existe (Windows) ou já saiu.
+func (p *Process) Cwd() string {
+	p.mu.Lock()
+	cmd := p.cmd
+	p.mu.Unlock()
+	if cmd == nil || cmd.Process == nil {
+		return ""
+	}
+	dir, err := os.Readlink("/proc/" + strconv.Itoa(cmd.Process.Pid) + "/cwd")
+	if err != nil {
+		return ""
+	}
+	return dir
+}
 
 func (p *Process) Start(cols, rows int, out io.Writer) error {
 	pt, err := gopty.New()
@@ -53,6 +81,9 @@ func (p *Process) Start(cols, rows int, out io.Writer) error {
 	cmd.Env = append(os.Environ(), ptyEnv()...)
 	if home, err := os.UserHomeDir(); err == nil {
 		cmd.Dir = home
+	}
+	if info, err := os.Stat(p.dir); p.dir != "" && err == nil && info.IsDir() {
+		cmd.Dir = p.dir
 	}
 	if err := cmd.Start(); err != nil {
 		_ = pt.Close()

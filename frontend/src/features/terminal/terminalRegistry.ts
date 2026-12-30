@@ -5,6 +5,8 @@ import type { Terminal } from '@xterm/xterm';
 export interface TerminalHandle {
   term: Terminal;
   search: SearchAddon;
+  /** Texto e tamanho atuais, para salvar a aba; null enquanto o texto salvo ainda está entrando. */
+  snapshot: () => { cols: number; rows: number; data: string } | null;
   /** Foca o terminal se a aba estiver visível. */
   focus: () => void;
 }

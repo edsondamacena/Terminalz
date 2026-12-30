@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { t } from '../i18n/pt-BR';
 import { CloseIcon, MaximiseIcon, MinimiseIcon, RestoreIcon } from '../ui/icons';
 import { Logo } from '../ui/Logo';
+import { flushWorkspace } from '../features/terminal/persist';
 import s from './titlebar.module.css';
 
 function useMaximised(): boolean {
@@ -84,7 +85,7 @@ export function TitleBar({ leading, actions }: TitleBarProps) {
           className={`${s.control} ${s.close}`}
           aria-label={t.window.close}
           title={t.window.close}
-          onClick={() => void app.windowClose()}
+          onClick={() => void flushWorkspace().finally(() => void app.windowClose())}
         >
           <CloseIcon />
         </button>

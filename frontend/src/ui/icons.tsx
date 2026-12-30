@@ -10,6 +10,7 @@ import {
   Palette,
   ShieldCheck,
   Cloud,
+  MonitorSmartphone,
   SlidersHorizontal,
   Network,
   CaseSensitive,
@@ -108,6 +109,7 @@ export const InfoIcon = icon(Info);
 export const PaletteIcon = icon(Palette);
 export const ShieldIcon = icon(ShieldCheck);
 export const CloudIcon = icon(Cloud);
+export const DevicesIcon = icon(MonitorSmartphone);
 export const GeneralIcon = icon(SlidersHorizontal);
 export const NetworkIcon = icon(Network);
 // Equipamentos de rede no avatar do host (ui/deviceIcons.tsx).

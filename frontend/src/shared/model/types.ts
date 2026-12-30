@@ -25,6 +25,37 @@ export interface SyncStatus {
   pulls: number;
 }
 
+/** Aba como fica salva; `path` só em SFTP, `shell` e `cwd` só em abas locais. */
+export interface SavedTab {
+  id: string;
+  kind: SessionKind;
+  title: string;
+  hostId: string | null;
+  shell: string;
+  cwd: string;
+  path: string;
+}
+
+/** Texto do terminal como sequência VT, com o tamanho em que foi gravado (0 = nunca gravado). */
+export interface TabHistory {
+  cols: number;
+  rows: number;
+  data: string;
+  savedAt: string;
+}
+
+export interface RestoredTab extends SavedTab {
+  state: SessionState;
+  history: TabHistory;
+}
+
+export interface RemoteDevice {
+  device: string;
+  name: string;
+  updatedAt: string;
+  tabs: SavedTab[];
+}
+
 export interface VaultSettings {
   /** 1–120 minutos, ou `null` para desativado. */
   autoLockMinutes: number | null;
@@ -220,6 +251,10 @@ export interface Settings {
   /** Realce de palavras de rede em saídas sem cor própria (equipamentos de rede). */
   highlight: boolean;
   autoReconnect: boolean;
+  /** Guarda as abas e o texto delas (cifrados) para a próxima abertura. */
+  restoreTabs: boolean;
+  /** Manda as abas salvas para o Google Drive, para abrir em outro aparelho. */
+  syncTabs: boolean;
   /** O que a tecla Backspace envia: ^H (`ctrlh`, padrão) ou ^? (`del`). */
   backspace: BackspaceMode;
   /** O que a tecla Delete envia: o mesmo do Backspace (`backspace`, padrão), ^D ou ESC[3~ (`vt`). */

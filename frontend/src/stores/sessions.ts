@@ -17,10 +17,14 @@ export interface Tab {
   latencyMs: number | null;
 }
 
+export type NewTab = Omit<Tab, 'reason' | 'exitCode' | 'latencyMs'>;
+
 interface SessionsState {
   tabs: Tab[];
   activeId: string | null;
-  add: (tab: Omit<Tab, 'reason' | 'exitCode' | 'latencyMs'>) => void;
+  add: (tab: NewTab) => void;
+  /** Abas salvas entram antes das que já estiverem abertas; `activeId` só vale se nenhuma estiver. */
+  restore: (tabs: NewTab[], activeId: string) => void;
   setState: (
     id: string,
     state: SessionState,
@@ -43,6 +47,14 @@ export const useSessions = create<SessionsState>((set, get) => ({
       tabs: [...get().tabs, { ...tab, reason: null, exitCode: null, latencyMs: null }],
       activeId: tab.id,
     });
+  },
+  restore(saved, activeId) {
+    const current = get().tabs;
+    const fresh = saved
+      .filter((t) => !current.some((c) => c.id === t.id))
+      .map((t) => ({ ...t, reason: null, exitCode: null, latencyMs: null }));
+    const last = fresh.find((t) => t.id === activeId) ?? fresh[0];
+    set({ tabs: [...fresh, ...current], activeId: get().activeId ?? last?.id ?? null });
   },
   setState(id, state, reason, exitCode, latencyMs = null) {
     set({

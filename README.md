@@ -15,6 +15,7 @@ ferramentas pesadas ou pagas.
 
 - 🔐 Gerenciamento centralizado de conexões SSH e Telnet
 - 🔄 Sincronização entre dispositivos (Windows, Linux e Android) pelo Google Drive
+- 🗂️ Abas e texto dos terminais voltam ao reabrir o app ou reiniciar o PC, e podem ser abertos em outro aparelho
 - 🗂️ Organização por grupos e subgrupos
 - 🔎 Busca rápida por nome, endereço ou usuário, com os termos em qualquer ordem
 - 🖥️ Interface leve e intuitiva

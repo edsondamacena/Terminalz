@@ -191,6 +191,12 @@ export const t = {
     highlight: 'Realçar palavras de rede',
     highlightHint:
       'Pinta up/down, IPs, MACs, interfaces, erros e avisos na saída de equipamentos que não mandam cor (Huawei, Mikrotik, OLTs). Saídas que já vêm coloridas e telas cheias (vim, top) ficam como estão.',
+    restoreTabs: 'Lembrar as abas ao fechar',
+    restoreTabsHint:
+      'Ao abrir de novo, as abas voltam com o texto que tinham, desconectadas, com o botão Reconectar. Fica cifrado neste aparelho; desligar apaga o que foi salvo.',
+    syncTabs: 'Abas em outros aparelhos',
+    syncTabsHint:
+      'Com o Google Drive conectado, envia as abas e o texto delas, cifrados com a senha mestra, para abrir no PC, no notebook ou no celular.',
     autoReconnect: 'Reconectar automaticamente',
     autoReconnectHint:
       'Se a conexão SSH cair, tenta de novo após 1, 2, 4, 8, 16 e 30 s. Fica parado com o cofre bloqueado.',
@@ -366,6 +372,21 @@ export const t = {
     authenticating: 'Autenticando…',
     disconnected: 'Desconectado',
     reconnect: 'Reconectar',
+    reconnectAll: (n: number) => `Reconectar todas (${String(n)})`,
+    reopenLocal: 'Abrir terminal',
+    restored: 'Aba restaurada, desconectada',
+    restoredMark: (when: string) => `Histórico salvo até ${when}`,
+    remoteTabs: {
+      title: 'Abas de outros aparelhos',
+      loading: 'Buscando no Google Drive…',
+      empty:
+        'Nenhum outro aparelho enviou abas ainda. Eles precisam do Terminalz atualizado e da mesma conta conectada em Sincronização.',
+      openTab: 'Abrir aqui',
+      openAll: 'Abrir todas',
+      opened: 'Aberta',
+      updated: (when: string) => `Atualizado em ${when}`,
+      hint: 'Abre uma cópia da aba, com o texto e desconectada. A sessão do outro aparelho continua lá.',
+    },
     reconnectIn: (seconds: number, attempt: number, max: number) =>
       `Reconectando em ${String(seconds)} s (tentativa ${String(attempt)} de ${String(max)})`,
     reconnectCancel: 'Cancelar',
@@ -678,6 +699,7 @@ export const t = {
       n === 1 ? '1 transferência em andamento' : `${String(n)} transferências em andamento`,
     forwards: (n: number) =>
       n === 1 ? '1 encaminhamento ativo' : `${String(n)} encaminhamentos ativos`,
+    keepsTabs: 'As abas e o texto delas ficam salvos e voltam quando você abrir o app de novo.',
     confirm: 'Fechar mesmo assim',
   },
   errors: {
